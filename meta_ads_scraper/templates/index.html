@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Meta Ads Library Scraper</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a212b;
+      --border: #2a3340;
+      --text: #e6e9ee;
+      --muted: #8a93a3;
+      --accent: #5b8cff;
+      --accent-hover: #769eff;
+      --error: #ff6b6b;
+      --success: #4ade80;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f7f8fa;
+        --panel: #ffffff;
+        --border: #e2e6ec;
+        --text: #1a212b;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --error: #dc2626;
+        --success: #16a34a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 24px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .row > * { flex: 1; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    input[type="text"], input[type="number"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .checkbox input { width: auto; margin: 0; }
+    button {
+      background: var(--accent);
+      color: white;
+      border: 0;
+      padding: 11px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+    .status {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.show { display: block; }
+    .status.running {
+      background: rgba(91, 140, 255, 0.1);
+      border: 1px solid var(--accent);
+    }
+    .status.success {
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid var(--success);
+    }
+    .status.error {
+      background: rgba(255, 107, 107, 0.1);
+      border: 1px solid var(--error);
+      color: var(--error);
+    }
+    .spinner {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--muted);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 8px;
+      vertical-align: -1px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .download-again {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .download-again:hover { text-decoration: underline; }
+    code {
+      background: var(--bg);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Meta Ads Library Scraper</h1>
+    <p class="subtitle">Search the public Meta Ads Library by keyword, page URL, or page slug. Result downloads through your browser.</p>
+
+    <form id="scrape-form" class="panel">
+      <div class="field">
+        <label for="query">Query</label>
+        <input type="text" id="query" name="query" placeholder="e.g. running shoes, https://www.facebook.com/nike, or nike" required autofocus>
+      </div>
+
+      <div class="row">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="mode">Search mode</label>
+          <select id="mode" name="mode">
+            {% for m in modes %}
+            <option value="{{ m }}">{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="limit">Max ads</label>
+          <input type="number" id="limit" name="limit" value="50" min="1" max="1000">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="format">Format</label>
+          <select id="format" name="format">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 16px;">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="country">Country (ISO code or ALL)</label>
+          <input type="text" id="country" name="country" value="ALL">
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="ad_type">Ad category</label>
+          <select id="ad_type" name="ad_type">
+            <option value="all">All ads</option>
+            <option value="political_and_issue_ads">Political &amp; issue</option>
+            <option value="employment_ads">Employment</option>
+            <option value="housing_ads">Housing</option>
+            <option value="credit_ads">Credit</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="checkbox" style="margin-top: 16px; margin-bottom: 20px;">
+        <input type="checkbox" id="headful" name="headful">
+        Show browser window while scraping (useful for demos)
+      </label>
+
+      <button type="submit" id="submit-btn">Run scraper</button>
+
+      <div class="hint" id="picker-hint">
+        On Chrome and Edge you'll be prompted to pick a folder before the scrape starts.
+        Firefox and Safari fall back to your browser's standard download (Downloads by default).
+      </div>
+    </form>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("scrape-form");
+    const btn = document.getElementById("submit-btn");
+    const status = document.getElementById("status");
+
+    function setStatus(kind, html) {
+      status.className = `status show ${kind}`;
+      status.innerHTML = html;
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function suggestedFilename(payload) {
+      const safe = (payload.query || "").replace(/[^a-zA-Z0-9]/g, "_").slice(0, 50) || "results";
+      return `${payload.mode}-${safe}.${payload.format}`;
+    }
+
+    function pickerTypesFor(fmt) {
+      if (fmt === "csv") {
+        return [{ description: "CSV file", accept: { "text/csv": [".csv"] } }];
+      }
+      return [{ description: "JSON file", accept: { "application/json": [".json"] } }];
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const payload = {
+        query: fd.get("query"),
+        mode: fd.get("mode"),
+        limit: parseInt(fd.get("limit"), 10),
+        country: fd.get("country"),
+        ad_type: fd.get("ad_type"),
+        format: fd.get("format"),
+        headful: fd.get("headful") === "on",
+      };
+
+      // Step 1: ask where to save FIRST (while user activation is still fresh).
+      // showSaveFilePicker is Chromium-only; Firefox/Safari fall through to the
+      // standard browser-download path after the scrape.
+      let fileHandle = null;
+      if ("showSaveFilePicker" in window) {
+        try {
+          fileHandle = await window.showSaveFilePicker({
+            suggestedName: suggestedFilename(payload),
+            types: pickerTypesFor(payload.format),
+          });
+        } catch (err) {
+          if (err.name === "AbortError") {
+            setStatus("error", "Save cancelled. Click <strong>Run scraper</strong> to try again.");
+            return;
+          }
+          console.warn("showSaveFilePicker failed, falling back:", err);
+        }
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Scraping…";
+      setStatus("running", `<span class="spinner"></span>Scraping up to ${payload.limit} ads — this can take 30–90 seconds.`);
+
+      try {
+        const resp = await fetch("/api/scrape", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          setStatus("error", `<strong>Error:</strong> ${escapeHtml(data.error || resp.statusText)}`);
+          return;
+        }
+
+        if (fileHandle) {
+          // Stream the result through the File System Access handle the user picked.
+          const fileResp = await fetch(data.download_url);
+          if (!fileResp.ok) throw new Error("Failed to fetch scraped file.");
+          const blob = await fileResp.blob();
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          setStatus(
+            "success",
+            `<strong>Saved.</strong> Wrote ${data.count} ad(s) to <code>${escapeHtml(fileHandle.name)}</code>.`
+          );
+        } else {
+          // Fallback: trigger the browser's standard download.
+          triggerDownload(data.download_url, data.filename);
+          setStatus(
+            "success",
+            `<strong>Done.</strong> Downloaded ${data.count} ad(s) as <code>${escapeHtml(data.filename)}</code>.` +
+            `<br><a class="download-again" href="${data.download_url}" download="${escapeHtml(data.filename)}">Download again</a>`
+          );
+        }
+      } catch (err) {
+        setStatus("error", `<strong>Error:</strong> ${escapeHtml(String(err))}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run scraper";
+      }
+    });
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+  </script>
+</body>
+</html>

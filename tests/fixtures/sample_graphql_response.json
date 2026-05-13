@@ -1,0 +1,56 @@
+{
+  "data": {
+    "ad_library_main": {
+      "search_results_connection": {
+        "edges": [
+          {
+            "node": {
+              "ad_archive_id": "1234567890",
+              "page_id": "98765",
+              "page_name": "Example Brand",
+              "start_date": 1704067200,
+              "end_date": 1706745600,
+              "is_active": true,
+              "publisher_platform": ["FACEBOOK", "INSTAGRAM"],
+              "languages": ["en"],
+              "reached_countries": ["US", "CA"],
+              "currency": "USD",
+              "spend": {"lower_bound": 100, "upper_bound": 499, "currency": "USD"},
+              "impressions": {"lower_bound": 10000, "upper_bound": 49999},
+              "snapshot": {
+                "body": {"text": "Shop our spring collection."},
+                "title": "Spring Sale",
+                "link_caption": "example.com",
+                "link_description": "Up to 50% off",
+                "cta_text": "Shop Now",
+                "cta_type": "SHOP_NOW",
+                "page": {
+                  "id": "98765",
+                  "name": "Example Brand",
+                  "profile_uri": "https://facebook.com/examplebrand"
+                },
+                "images": [
+                  {"original_image_url": "https://example.com/image1.jpg"}
+                ]
+              }
+            }
+          },
+          {
+            "node": {
+              "ad_archive_id": "1234567891",
+              "page_id": "98765",
+              "page_name": "Example Brand",
+              "start_date": 1706745600,
+              "is_active": false,
+              "publisher_platform": ["FACEBOOK"],
+              "snapshot": {
+                "body": {"text": "Another ad creative."},
+                "page": {"id": "98765", "name": "Example Brand"}
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
